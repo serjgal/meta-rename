@@ -1,0 +1,52 @@
+# meta-rename - User Guide
+
+`meta-rename` is a safe, customizable command-line utility for bulk renaming files based on their internal metadata (such as creation dates or EXIF camera data).
+
+## Basic Usage
+```bash
+python -m src.main [OPTIONS] <TARGET_PATH> <FILE_TYPES> <FORMAT_STRING>
+
+Examples
+
+Rename all .HEIC files in a folder to their creation date:
+
+Bash
+python -m src.main ./photos "HEIC" "{YYYY}-{MM}-{DD}_{hh}-{mm}-{ss}"
+
+Copy (instead of rename) .jpg files and append camera ISO and a sequence number:
+
+Bash
+python -m src.main -c ./scans "jpg" "{ORIG}_ISO{ISO}_{SEQ}"
+
+Dry-run to test your format string safely:
+
+Bash
+python -m src.main -d ./documents "txt pdf" "{YYYY}_{ORIG}"
+
+Supported Variables
+
+Dates/Times: {YYYY} (Year), {MM} (Month), {DD} (Day), {hh} (Hour), {mm} (Minute), {ss} (Second)
+
+Photography (EXIF): {ISO}, {APERTURE}, {SHUTTER}, {MODEL}
+
+Utility:
+
+{ORIG}: The original filename (minus the extension).
+
+{SEQ}: Automatically appends 01, 02, etc., if two files generate the exact same name.
+
+Command-Line Flags
+
+-c, --copy : Do not rename the original file; create a new file with the formatted name.
+
+-d, --dry-run : Print out what would happen without actually modifying anything.
+
+-r, --recursive : Search through all folders inside the target directory.
+
+-i, --interactive : Ask for a y/N confirmation for every single file.
+
+-f, --force : Force overwrite if a file with the new name already exists (Use with caution!).
+
+Safety First
+If meta-rename cannot find the requested metadata (e.g., you ask for {ISO} on a .txt file), it will safely skip the file and leave it completely untouched.
+
